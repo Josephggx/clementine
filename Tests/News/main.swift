@@ -1,7 +1,8 @@
 import Foundation
 
 let data=try Data(contentsOf:URL(fileURLWithPath:"Resources/News.json"))
-let entries=try JSONDecoder().decode([NewsEntry].self,from:data)
+let catalogue=try JSONDecoder().decode([NewsEntry].self,from:data)
+let entries=catalogue.filter { $0.version.compare("1.0.20",options:.numeric) != .orderedDescending }
 let suite="clementine-news-test-"+UUID().uuidString
 let defaults=UserDefaults(suiteName:suite)!
 let betaDefaults=UserDefaults(suiteName:suite+"-beta")!
@@ -9,8 +10,8 @@ defer { defaults.removePersistentDomain(forName:suite); betaDefaults.removePersi
 var checks=0
 func check(_ condition: @autoclosure ()->Bool,_ label:String) {checks += 1;precondition(condition(),label)}
 check(entries.count==10,"Ten retrospective announcements")
-check(Set(entries.map(\.id)).count==entries.count,"Permanent unique IDs")
-for entry in entries {
+check(Set(catalogue.map(\.id)).count==catalogue.count,"Permanent unique IDs")
+for entry in catalogue {
   check(entry.publishedAt != .distantPast,"Date parses")
   check(!entry.title.fr.isEmpty && !entry.title.en.isEmpty && !entry.body.fr.isEmpty && !entry.body.en.isEmpty,"Both languages complete")
   check(entry.title.localized("fr")==entry.title.fr && entry.title.localized("en")==entry.title.en,"Language selection")
@@ -40,6 +41,11 @@ let edited=NewsEntry(id:entries[0].id,date:entries[0].date,version:"fixed",icon:
 check(WhatsNewStore(defaults:defaults,entries:[edited]).unreadCount==0,"Wording edits do not renotify")
 check(WhatsNewStore(defaults:defaults,entries:[newEntry("unique",notify:true),newEntry("unique",notify:true)]).unreadCount==1,"Duplicate IDs cannot inflate the badge")
 check(WhatsNewStore(defaults:defaults,entries:[]).unreadCount==0,"Empty catalogue has no badge")
+let current=WhatsNewStore(defaults:defaults,entries:catalogue)
+check(current.unreadCount==2,"The two 1.0.21 announcements notify existing users")
+check(current.entries.first?.id=="pdf-compression-framing","Newest release appears first")
+current.markAllRead()
+check(WhatsNewStore(defaults:defaults,entries:catalogue).unreadCount==0,"Current release stays read after restart")
 let english=try JSONDecoder().decode([String:String].self,from:Data(contentsOf:URL(fileURLWithPath:"Resources/Localization/en.json")))
 for key in ["Nouveautés","Les nouveautés arrivent bientôt.","{0} nouveautés non lues"] {check(english[key] != nil,"Translated UI: \(key)")}
 print("PASS \(checks) news checks: dates, FR/EN, read persistence, upgrades, quiet updates, rollbacks, independent beta")

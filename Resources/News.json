@@ -1,5 +1,35 @@
 [
   {
+    "id": "pdf-compression-framing",
+    "date": "2026-12-06",
+    "version": "1.0.21",
+    "icon": "doc",
+    "title": {
+      "fr": "Compression PDF sans découper la page",
+      "en": "PDF compression without cutting off the page"
+    },
+    "body": {
+      "fr": "La compression conserve maintenant la page entière, ses dimensions et son orientation, y compris avec une taille cible.",
+      "en": "Compression now keeps the entire page, its dimensions and its orientation, including when targeting a file size."
+    },
+    "notify": true
+  },
+  {
+    "id": "background-update-download",
+    "date": "2026-12-06",
+    "version": "1.0.21",
+    "icon": "arrow.down.circle",
+    "title": {
+      "fr": "Mises à jour téléchargées en arrière-plan",
+      "en": "Updates downloaded in the background"
+    },
+    "body": {
+      "fr": "Les prochaines mises à jour se téléchargent sans interrompre votre travail. Quand elles sont prêtes, un clic suffit pour redémarrer Clémentine.",
+      "en": "Future updates download without interrupting your work. Once ready, one click restarts Clémentine."
+    },
+    "notify": true
+  },
+  {
     "id": "image-edit",
     "date": "2026-10-27",
     "version": "1.0.19",

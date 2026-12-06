@@ -8,7 +8,7 @@ Ce dépôt réunit le code source, les installateurs et les mises à jour de Cl�
 
 **[⬇ Télécharger l’installateur — version 1.0.20](https://github.com/Josephggx/clementine/releases/download/v1.0.20/Clementine-1.0.20-arm64.dmg)**
 
-Déjà installé ? Retrouvez la version **1.0.20** depuis Clémentine → Réglages → **Rechercher une mise à jour**.
+Déjà installé ? Retrouvez la version **1.0.21** depuis Clémentine → Réglages → **Rechercher une mise à jour**.
 
 Mac Apple Silicon (M1 ou ultérieur) · macOS 14 ou ultérieur.
 
@@ -24,7 +24,7 @@ L’app est signée localement, sans notarisation Apple. macOS peut demander une
 
 ## Mises à jour
 
-Clémentine recherche les nouvelles versions au lancement, puis toutes les heures en arrière-plan. Elles sont proposées via le bouton **Mettre à jour**. Vous pouvez aussi vérifier depuis les **Réglages**, à côté du numéro de version.
+Clémentine recherche les nouvelles versions au lancement, puis toutes les heures en arrière-plan. À partir de la version 1.0.21, elles sont téléchargées et préparées en arrière-plan. Le bouton **Redémarrer pour mettre à jour** apparaît quand elles sont prêtes ; les traitements en cours se terminent avant la relance. Vous pouvez aussi vérifier depuis les **Réglages**, à côté du numéro de version.
 
 Une seule mise à jour vous fait passer directement à la dernière version, même si vous avez plusieurs versions de retard. Un correctif différentiel plus léger est proposé lorsqu’il est disponible pour votre version. L’installateur complet reste nécessaire pour une première installation et sert de secours si le correctif ne peut pas être appliqué.
 
