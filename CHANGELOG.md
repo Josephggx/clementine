@@ -2,6 +2,7 @@
 
 ## À publier
 
+- Compression PDF : conserve le cadrage complet, les dimensions, les zones de page et l’orientation, y compris en compression forte ou vers une taille cible. Corrige le contenu agrandi puis coupé lors de la reconstruction du PDF.
 - Mise à jour : téléchargement et préparation en arrière-plan dès la détection. Le bouton propose ensuite de redémarrer, sans retélécharger ni ouvrir une confirmation supplémentaire. Les traitements en cours se terminent avant la relance.
 
 ## 1.0.20 — 12 novembre 2026

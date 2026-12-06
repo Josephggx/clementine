@@ -820,6 +820,37 @@ final class Engine {
     guard doc.write(to: d) else { throw ClementineError(tr("Écriture du PDF impossible")) }
     return d
   }
+  /// Embed the raster in PDF points, independently of its pixel dimensions.
+  /// renderPage already applies the source rotation and media-box offset. Undo
+  /// that transform when placing the JPEG, then retain the page dimensions,
+  /// relative boxes and rotation. Quartz may normalize their common origin;
+  /// both full-page and cropped viewers must retain the same framing.
+  func compressedPDFPage(_ source: PDFPage, jpeg: URL) throws -> PDFPage {
+    let size = try DocumentFidelity.pageSize(source)
+    var media = source.bounds(for: .mediaBox)
+    guard let provider = CGDataProvider(url: jpeg as CFURL),
+      let image = CGImage(jpegDataProviderSource: provider, decode: nil,
+        shouldInterpolate: true, intent: .defaultIntent)
+    else { throw ClementineError(tr("Rendu impossible")) }
+    let data = NSMutableData()
+    guard let consumer = CGDataConsumer(data: data),
+      let context = CGContext(consumer: consumer, mediaBox: &media, nil)
+    else { throw ClementineError(tr("Création de page impossible")) }
+    let transform = try DocumentFidelity.drawingTransform(source, canvas: size)
+    context.beginPDFPage(nil)
+    context.concatenate(transform.inverted())
+    context.draw(image, in: CGRect(origin: .zero, size: size))
+    context.endPDFPage()
+    context.closePDF()
+    guard let document = PDFDocument(data: data as Data),
+      let page = document.page(at: 0)?.copy() as? PDFPage
+    else { throw ClementineError(tr("Création de page impossible")) }
+    for box: PDFDisplayBox in [.cropBox, .bleedBox, .trimBox, .artBox] {
+      page.setBounds(source.bounds(for: box), for: box)
+    }
+    page.rotation = source.rotation
+    return page
+  }
   func pdfTool(_ u: URL, action: String, stage: URL, o: Options) throws -> [URL] {
     guard let doc = PDFDocument(url: u), !doc.isLocked else {
       throw ClementineError(tr("PDF illisible ou verrouillé"))
@@ -857,10 +888,7 @@ final class Engine {
           var settings = o
           settings.quality = o.strong ? 0.45 : max(0.25, o.quality - Double(iteration) * 0.08)
           try saveImage(image, to: jpeg, o: settings)
-          guard let n = NSImage(contentsOf: jpeg), let newPage = PDFPage(image: n) else {
-            throw ClementineError(tr("Rendu impossible"))
-          }
-          newPage.setBounds(p.bounds(for: .mediaBox), for: .mediaBox)
+          let newPage = try compressedPDFPage(p, jpeg: jpeg)
           compressed.insert(newPage, at: compressed.pageCount)
         }
         guard compressed.write(to: d) else { throw ClementineError(tr("Écriture impossible")) }

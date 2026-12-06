@@ -18,6 +18,7 @@ checks=(
   check-markdown.sh
   check-pdf-office.sh
   check-pdf-layout.sh
+  check-pdf-compression.sh
   check-sheet-csv.sh
   check-density.sh
 )
